@@ -4,6 +4,7 @@ import { Database, Download, RotateCcw, Trash2, User } from "lucide-react";
 
 import { useApp } from "@/lib/store";
 import type { AssistMode, Settings as SettingsType } from "@/lib/types";
+import { useMotion, MOTION_OPTIONS } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -183,6 +184,23 @@ function SettingsPage() {
           onChange={(theme) => updateSettings({ theme })}
           label="Theme"
         />
+        <div className="mt-3">
+          <Segmented
+            value={settings.motionIntensity}
+            options={MOTION_OPTIONS}
+            onChange={(motionIntensity) => updateSettings({ motionIntensity })}
+            label="Motion intensity"
+          />
+          <p className="mt-1 text-[11px] text-muted-foreground">
+            {
+              {
+                full: "Effects may run freely.",
+                subtle: "Effects stay quiet and brief.",
+                off: "Nonessential motion is off.",
+              }[settings.motionIntensity]
+            }
+          </p>
+        </div>
       </Section>
 
       <Section title="Assistant">

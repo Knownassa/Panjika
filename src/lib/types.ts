@@ -149,6 +149,7 @@ export interface Settings {
   aiUseTasks: boolean;
   approveExternal: boolean;
   theme: "light" | "dark" | "system";
+  motionIntensity: "full" | "subtle" | "off";
   widgets: { id: WidgetId; visible: boolean }[];
   goals: string[];
   demo: boolean;

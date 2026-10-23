@@ -46,7 +46,10 @@ export const defaultSettings = (): Settings => ({
   onboarded: false,
   name: "",
   role: "professional",
-  timezone: typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "UTC",
+  timezone:
+    typeof Intl !== "undefined"
+      ? Intl.DateTimeFormat().resolvedOptions().timeZone
+      : "UTC",
   workStart: 9,
   workEnd: 18,
   mode: "balanced",
@@ -57,6 +60,7 @@ export const defaultSettings = (): Settings => ({
   aiUseNotes: false,
   aiUseTasks: true,
   approveExternal: true,
+  motionIntensity: "subtle",
   theme: "system",
   widgets: [
     { id: "attention", visible: true },
