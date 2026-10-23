@@ -67,15 +67,18 @@ export function computeSuggestions(
   const seen = new Set<string>();
   for (let i = 0; i < occ.length; i++)
     for (let j = i + 1; j < occ.length; j++) {
-      if (new Date(occ[j].start) >= new Date(occ[i].end)) break;
-      if (overlaps(occ[i], occ[j])) {
-        const key = `conflict:${occ[i].id}:${occ[j].id}:${occ[i].start.slice(0, 10)}`;
+      const a = occ[i];
+      const b = occ[j];
+      if (!a || !b) continue;
+      if (new Date(b.start) >= new Date(a.end)) break;
+      if (overlaps(a, b)) {
+        const key = `conflict:${a.id}:${b.id}:${a.start.slice(0, 10)}`;
         if (seen.has(key)) continue;
         seen.add(key);
         out.push({
           key, kind: "conflict", severity: "high",
-          title: `“${occ[i].title}” overlaps “${occ[j].title}”`,
-          detail: new Date(occ[i].start).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }),
+          title: `“${a.title}” overlaps “${b.title}”`,
+          detail: new Date(a.start).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }),
           why: "Two calendar items share the same time.",
           action: { label: "Open calendar", to: "/calendar" },
         });

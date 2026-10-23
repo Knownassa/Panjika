@@ -20,6 +20,7 @@ function parseDate(v: string) {
   const m = v.match(/(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?/);
   if (!m) return null;
   const [, y, mo, d, h = "00", mi = "00", s = "00", z] = m;
+  if (!y || !mo || !d) return null;
   return z ? new Date(Date.UTC(+y, +mo - 1, +d, +h, +mi, +s)) : new Date(+y, +mo - 1, +d, +h, +mi, +s);
 }
 

@@ -29,8 +29,8 @@ export function parseDay(text: string, now: Date): Date | null {
   if (/\btomorrow\b/.test(t)) return startOfDay(addDays(now, 1));
   if (/\bnext week\b/.test(t)) return startOfDay(addDays(now, 7 - now.getDay() + 1));
   const m = t.match(/\b(?:next |on |this )?(sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat)[a-z]*\b/);
-  if (m) {
-    const idx = DAYS.findIndex((d) => d.startsWith(m[1].slice(0, 3)));
+  if (m?.[1]) {
+    const idx = DAYS.findIndex((d) => d.startsWith(m[1]!.slice(0, 3)));
     let diff = (idx - now.getDay() + 7) % 7;
     if (diff === 0) diff = 7;
     return startOfDay(addDays(now, diff));
@@ -58,7 +58,7 @@ export function parseTime(text: string): { h: number; m: number } | null {
 function parseDuration(text: string): number | null {
   const t = text.toLowerCase();
   const m = t.match(/(\d+(?:\.\d+)?)\s*(minutes?|mins?|m\b|hours?|hrs?|h\b)/);
-  if (m) return Math.round(Number(m[1]) * (m[2].startsWith("h") ? 60 : 1));
+  if (m?.[1] && m[2]) return Math.round(Number(m[1]) * (m[2].startsWith("h") ? 60 : 1));
   if (/half an hour/.test(t)) return 30;
   if (/an hour/.test(t)) return 60;
   return null;
@@ -147,13 +147,14 @@ export function interpret(input: string, ctx: ParseContext): AssistantReply {
     const nameM = text.match(/(?:a |an )?([\w\s]+?) habit/i);
     const name = cap(clean((nameM?.[1] ?? "New").replace(/^(create|start|build|add|new)\s+(a |an )?/i, "")));
     const countM = t.match(/(one|two|three|four|five|six|seven|once|twice|\d) (?:times |evenings |mornings |days |nights )?(?:a|per) week/);
-    const n = countM ? (NUM[countM[1]] ?? Number(countM[1])) : /daily|every day/.test(t) ? 7 : 3;
+    const countWord = countM?.[1] ?? "";
+    const n = countM ? (NUM[countWord] ?? Number(countWord)) : /daily|every day/.test(t) ? 7 : 3;
     const presets: Record<number, number[]> = { 1: [3], 2: [2, 4], 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3, 4, 5], 6: [1, 2, 3, 4, 5, 6], 7: [0, 1, 2, 3, 4, 5, 6] };
     const tod: Habit["timeOfDay"] = /evening|night/.test(t) ? "evening" : /morning/.test(t) ? "morning" : /afternoon/.test(t) ? "afternoon" : "any";
     const dur = parseDuration(t) ?? 20;
     return {
       text: `Here's a gentle starting point. You can change the days later.`,
-      proposal: { type: "createHabit", habit: { name, days: presets[Math.min(7, Math.max(1, n))], durationMin: dur, timeOfDay: tod } },
+      proposal: { type: "createHabit", habit: { name, days: presets[Math.min(7, Math.max(1, n))] ?? [1, 3, 5], durationMin: dur, timeOfDay: tod } },
     };
   }
 
@@ -167,7 +168,7 @@ export function interpret(input: string, ctx: ParseContext): AssistantReply {
     }
     if (candidates.length > 1)
       return { text: `I found ${candidates.length} matching tasks. Which one should move?`, quickReplies: candidates.slice(0, 4).map((x) => `Move “${x.title}” to ${day ? (isSameDay(day, addDays(now, 1)) ? "tomorrow" : "friday") : "tomorrow"}`) };
-    const task = candidates[0];
+    const task = candidates[0]!;
     if (!day) return { text: `When should “${task.title}” move to?`, quickReplies: [`Move “${task.title}” to tomorrow`, `Move “${task.title}” to next week`] };
     const prev = task.due ? new Date(task.due) : null;
     const time = parseTime(t) ?? (prev ? { h: prev.getHours(), m: prev.getMinutes() } : { h: ctx.workEnd, m: 0 });
@@ -262,7 +263,7 @@ export function splitProposal(task: Task, ctx: ParseContext): AssistantReply {
   };
 }
 
-const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
 export const EXAMPLES = [
   "Remind me tomorrow at 5 to send invoice",
