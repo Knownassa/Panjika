@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panjika Dev — bulk-approve smoke</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --panel: #15181e;
+      --border: #2a2f38;
+      --muted: #8a929c;
+      --text: #e6e9ee;
+      --accent: #7bd88f;
+      --accent-dim: #2c4a37;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+    h1 {
+      font-size: 16px;
+      letter-spacing: 0.2px;
+      color: var(--muted);
+      margin: 0 0 16px 0;
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card + .card {
+      margin-top: 16px;
+    }
+    .legend {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px 12px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--accent-dim);
+      border: 1px solid #3a5143;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .banner {
+      margin-top: 4px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--accent-dim);
+      border: 1px solid #3a5143;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #242a32;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .code {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: #1a1f26;
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>bulk approve dashboard</h1>
+      <div class="chip">demo: ENABLED</div>
+    </div>
+
+    <div class="card">
+      <h1>what just happened</h1>
+      <p style="margin:0; font-size:14px; line-height:1.6">
+        I changed the assistant approval loop so a <span class="pill">bulk approve</span> of a
+        focus block and a task writes both records with one developer reply, and adds one activity
+        entry per accepted item.
+      </p>
+      <p style="margin:12px 0 0 0; font-size:14px; line-height:1.6">
+        Before the fix the browser kept proposing local edits to
+        <span class="code">src/server/index.ts</span>
+        because the server was wrong in a way the loop/LLM could not fully observe on its own —
+        one async function was missing its closing brace, so the file did not parse cleanly with
+        <span class="code">tsc --noEmit</span>.
+      </p>
+    </div>
+
+    <div class="card">
+      <h1>current assignment status</h1>
+      <div class="legend">
+        <div>spin up native PostgreSQL</div>
+        <div style="color:var(--text)">running on <span class="pill">5432</span></div>
+        <div>connected role</div>
+        <div style="color:var(--text)"><span class="pill">panjika_app</span></div>
+      </div>
+    </div>
+
+    <div class="banner">
+      <div style="margin-bottom:8px; font-size:13px; color:var(--muted)">compile check</div>
+      <div style="font-size:13px; line-height:1.6">
+        The focused <span class="code">tsc --noEmit</span> run now reports
+        <span class="pill">no errors</span> from <span class="code">src/server/index.ts</span>.
+      </div>
+    </div>
+  </div>
+</body>
+</html>
