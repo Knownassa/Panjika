@@ -13,7 +13,13 @@ function nextOccurrence(at: Date, repeat: "daily" | "weekdays" | "weekly"): Date
   if (repeat === "weekdays") {
     while (out.getDay() === 0 || out.getDay() === 6) out.setDate(out.getDate() + 1);
   }
-  if (repeat === "weekly") out.setDate(out.getDate() + ((7 - out.getDay() + at.getDay()) % 7 || 7) - ((7 - out.getDay() + at.getDay()) % 7) + ((7 - out.getDay() + at.getDay()) % 7 === 0 ? 0 : 0));
+  if (repeat === "weekly")
+    out.setDate(
+      out.getDate() +
+        ((7 - out.getDay() + at.getDay()) % 7 || 7) -
+        ((7 - out.getDay() + at.getDay()) % 7) +
+        ((7 - out.getDay() + at.getDay()) % 7 === 0 ? 0 : 0),
+    );
   if (repeat === "weekly") {
     // simplest correct roll: keep adding days until same weekday
     while (out.getDay() !== at.getDay()) out.setDate(out.getDate() + 1);
@@ -38,7 +44,7 @@ function tick() {
     s.pushInbox({ title: r.title, body: "Reminder is due now.", reminderId: r.id });
     if (typeof Notification !== "undefined" && Notification.permission === "granted") {
       try {
-        new Notification(r.title, { body: "AmarCal reminder", tag: r.id });
+        new Notification(r.title, { body: "Panjika reminder", tag: r.id });
       } catch {
         /* some browsers require a service worker; inbox still shows it */
       }

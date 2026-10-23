@@ -9,50 +9,267 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as ShellRouteImport } from './routes/_shell'
+import { Route as ShellIndexRouteImport } from './routes/_shell/index'
+import { Route as ShellAssistantRouteImport } from './routes/_shell/assistant'
+import { Route as ShellCalendarRouteImport } from './routes/_shell/calendar'
+import { Route as ShellConnectRouteImport } from './routes/_shell/connect'
+import { Route as ShellHabitsRouteImport } from './routes/_shell/habits'
+import { Route as ShellHistoryRouteImport } from './routes/_shell/history'
+import { Route as ShellNotesRouteImport } from './routes/_shell/notes'
+import { Route as ShellSettingsRouteImport } from './routes/_shell/settings'
+import { Route as ShellTasksRouteImport } from './routes/_shell/tasks'
+import { Route as ShellTasksTaskIdRouteImport } from './routes/_shell/tasks_.$taskId'
 
-const IndexRoute = IndexRouteImport.update({
+const ShellRoute = ShellRouteImport.update({
+  id: '/_shell',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShellIndexRoute = ShellIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellAssistantRoute = ShellAssistantRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellCalendarRoute = ShellCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellConnectRoute = ShellConnectRouteImport.update({
+  id: '/connect',
+  path: '/connect',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellHabitsRoute = ShellHabitsRouteImport.update({
+  id: '/habits',
+  path: '/habits',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellHistoryRoute = ShellHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellNotesRoute = ShellNotesRouteImport.update({
+  id: '/notes',
+  path: '/notes',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellSettingsRoute = ShellSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellTasksRoute = ShellTasksRouteImport.update({
+  id: '/tasks',
+  path: '/tasks',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellTasksTaskIdRoute = ShellTasksTaskIdRouteImport.update({
+  id: '/tasks_/$taskId',
+  path: '/tasks/$taskId',
+  getParentRoute: () => ShellRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof ShellIndexRoute
+  '/assistant': typeof ShellAssistantRoute
+  '/calendar': typeof ShellCalendarRoute
+  '/connect': typeof ShellConnectRoute
+  '/habits': typeof ShellHabitsRoute
+  '/history': typeof ShellHistoryRoute
+  '/notes': typeof ShellNotesRoute
+  '/settings': typeof ShellSettingsRoute
+  '/tasks': typeof ShellTasksRoute
+  '/tasks/$taskId': typeof ShellTasksTaskIdRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/assistant': typeof ShellAssistantRoute
+  '/calendar': typeof ShellCalendarRoute
+  '/connect': typeof ShellConnectRoute
+  '/habits': typeof ShellHabitsRoute
+  '/history': typeof ShellHistoryRoute
+  '/notes': typeof ShellNotesRoute
+  '/settings': typeof ShellSettingsRoute
+  '/tasks': typeof ShellTasksRoute
+  '/': typeof ShellIndexRoute
+  '/tasks/$taskId': typeof ShellTasksTaskIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_shell': typeof ShellRouteWithChildren
+  '/_shell/assistant': typeof ShellAssistantRoute
+  '/_shell/calendar': typeof ShellCalendarRoute
+  '/_shell/connect': typeof ShellConnectRoute
+  '/_shell/habits': typeof ShellHabitsRoute
+  '/_shell/history': typeof ShellHistoryRoute
+  '/_shell/notes': typeof ShellNotesRoute
+  '/_shell/settings': typeof ShellSettingsRoute
+  '/_shell/tasks': typeof ShellTasksRoute
+  '/_shell/': typeof ShellIndexRoute
+  '/_shell/tasks_/$taskId': typeof ShellTasksTaskIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/assistant'
+    | '/calendar'
+    | '/connect'
+    | '/habits'
+    | '/history'
+    | '/notes'
+    | '/settings'
+    | '/tasks'
+    | '/tasks/$taskId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/assistant'
+    | '/calendar'
+    | '/connect'
+    | '/habits'
+    | '/history'
+    | '/notes'
+    | '/settings'
+    | '/tasks'
+    | '/'
+    | '/tasks/$taskId'
+  id:
+    | '__root__'
+    | '/_shell'
+    | '/_shell/assistant'
+    | '/_shell/calendar'
+    | '/_shell/connect'
+    | '/_shell/habits'
+    | '/_shell/history'
+    | '/_shell/notes'
+    | '/_shell/settings'
+    | '/_shell/tasks'
+    | '/_shell/'
+    | '/_shell/tasks_/$taskId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  ShellRoute: typeof ShellRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_shell': {
+      id: '/_shell'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof ShellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_shell/': {
+      id: '/_shell/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof ShellIndexRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/assistant': {
+      id: '/_shell/assistant'
+      path: '/assistant'
+      fullPath: '/assistant'
+      preLoaderRoute: typeof ShellAssistantRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/calendar': {
+      id: '/_shell/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof ShellCalendarRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/connect': {
+      id: '/_shell/connect'
+      path: '/connect'
+      fullPath: '/connect'
+      preLoaderRoute: typeof ShellConnectRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/habits': {
+      id: '/_shell/habits'
+      path: '/habits'
+      fullPath: '/habits'
+      preLoaderRoute: typeof ShellHabitsRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/history': {
+      id: '/_shell/history'
+      path: '/history'
+      fullPath: '/history'
+      preLoaderRoute: typeof ShellHistoryRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/notes': {
+      id: '/_shell/notes'
+      path: '/notes'
+      fullPath: '/notes'
+      preLoaderRoute: typeof ShellNotesRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/settings': {
+      id: '/_shell/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof ShellSettingsRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/tasks': {
+      id: '/_shell/tasks'
+      path: '/tasks'
+      fullPath: '/tasks'
+      preLoaderRoute: typeof ShellTasksRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/tasks_/$taskId': {
+      id: '/_shell/tasks_/$taskId'
+      path: '/tasks/$taskId'
+      fullPath: '/tasks/$taskId'
+      preLoaderRoute: typeof ShellTasksTaskIdRouteImport
+      parentRoute: typeof ShellRoute
     }
   }
 }
 
+interface ShellRouteChildren {
+  ShellAssistantRoute: typeof ShellAssistantRoute
+  ShellCalendarRoute: typeof ShellCalendarRoute
+  ShellConnectRoute: typeof ShellConnectRoute
+  ShellHabitsRoute: typeof ShellHabitsRoute
+  ShellHistoryRoute: typeof ShellHistoryRoute
+  ShellNotesRoute: typeof ShellNotesRoute
+  ShellSettingsRoute: typeof ShellSettingsRoute
+  ShellTasksRoute: typeof ShellTasksRoute
+  ShellIndexRoute: typeof ShellIndexRoute
+  ShellTasksTaskIdRoute: typeof ShellTasksTaskIdRoute
+}
+
+const ShellRouteChildren: ShellRouteChildren = {
+  ShellAssistantRoute: ShellAssistantRoute,
+  ShellCalendarRoute: ShellCalendarRoute,
+  ShellConnectRoute: ShellConnectRoute,
+  ShellHabitsRoute: ShellHabitsRoute,
+  ShellHistoryRoute: ShellHistoryRoute,
+  ShellNotesRoute: ShellNotesRoute,
+  ShellSettingsRoute: ShellSettingsRoute,
+  ShellTasksRoute: ShellTasksRoute,
+  ShellIndexRoute: ShellIndexRoute,
+  ShellTasksTaskIdRoute: ShellTasksTaskIdRoute,
+}
+
+const ShellRouteWithChildren = ShellRoute._addFileChildren(ShellRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  ShellRoute: ShellRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -29,10 +29,15 @@ export function relDay(iso: string) {
 export const overlaps = (a: { start: string; end: string }, b: { start: string; end: string }) =>
   new Date(a.start) < new Date(b.end) && new Date(b.start) < new Date(a.end);
 
-export const minutesBetween = (a: string, b: string) => Math.round((new Date(b).getTime() - new Date(a).getTime()) / 60000);
+export const minutesBetween = (a: string, b: string) =>
+  Math.round((new Date(b).getTime() - new Date(a).getTime()) / 60000);
 
 /** Expand repeating events into concrete occurrences for a date range. */
-export function expandEvents<T extends { id: string; start: string; end: string; repeat: string }>(events: T[], from: Date, to: Date) {
+export function expandEvents<T extends { id: string; start: string; end: string; repeat: string }>(
+  events: T[],
+  from: Date,
+  to: Date,
+) {
   const out: (T & { occurrence: string })[] = [];
   for (const e of events) {
     const s = new Date(e.start);
@@ -48,14 +53,25 @@ export function expandEvents<T extends { id: string; start: string; end: string;
       if (e.repeat === "weekly" && dow !== s.getDay()) continue;
       const st = new Date(d);
       st.setHours(s.getHours(), s.getMinutes(), 0, 0);
-      out.push({ ...e, start: st.toISOString(), end: new Date(st.getTime() + dur).toISOString(), occurrence: st.toISOString() });
+      out.push({
+        ...e,
+        start: st.toISOString(),
+        end: new Date(st.getTime() + dur).toISOString(),
+        occurrence: st.toISOString(),
+      });
     }
   }
   return out.sort((a, b) => a.start.localeCompare(b.start));
 }
 
 /** Find first free slot of `min` minutes on `day` within work hours. */
-export function findFreeSlot(day: Date, min: number, busy: { start: string; end: string }[], workStart: number, workEnd: number) {
+export function findFreeSlot(
+  day: Date,
+  min: number,
+  busy: { start: string; end: string }[],
+  workStart: number,
+  workEnd: number,
+) {
   const base = startOfDay(day);
   const nowMs = Date.now();
   for (let m = workStart * 60; m + min <= workEnd * 60; m += 30) {
@@ -67,5 +83,6 @@ export function findFreeSlot(day: Date, min: number, busy: { start: string; end:
   return null;
 }
 
-export const toLocalInput = (iso?: string) => (iso ? format(new Date(iso), "yyyy-MM-dd'T'HH:mm") : "");
+export const toLocalInput = (iso?: string) =>
+  iso ? format(new Date(iso), "yyyy-MM-dd'T'HH:mm") : "";
 export const fromLocalInput = (v: string) => (v ? new Date(v).toISOString() : undefined);
