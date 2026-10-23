@@ -83,8 +83,14 @@ export interface Note {
 export type Proposal =
   | { type: "createTask"; task: Partial<Task> & { title: string } }
   | { type: "createEvent"; event: Omit<CalEvent, "id" | "createdAt" | "updatedAt" | "source"> }
-  | { type: "createReminder"; reminder: { title: string; at: string; leadMin: number; repeat: Repeat; taskId?: string } }
-  | { type: "createHabit"; habit: { name: string; days: number[]; durationMin: number; timeOfDay: Habit["timeOfDay"] } }
+  | {
+      type: "createReminder";
+      reminder: { title: string; at: string; leadMin: number; repeat: Repeat; taskId?: string };
+    }
+  | {
+      type: "createHabit";
+      habit: { name: string; days: number[]; durationMin: number; timeOfDay: Habit["timeOfDay"] };
+    }
   | { type: "moveTask"; taskId: string; due: string; moveBlocks: boolean }
   | { type: "splitTask"; taskId: string; blocks: { start: string; end: string }[] };
 

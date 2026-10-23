@@ -203,3 +203,14 @@
     transform: none;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-bounce,
+  .animate-pulse,
+  .animate-in,
+  .animate-out {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

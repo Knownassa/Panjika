@@ -79,10 +79,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "AmarCal — your quiet assistant" },
-      { name: "description", content: "AmarCal is a quiet personal assistant for work, life, schedule, tasks, reminders and habits." },
-      { property: "og:title", content: "AmarCal — your quiet assistant" },
-      { property: "og:description", content: "Manage your life through conversation; the assistant keeps the plan." },
+      { title: "Panjika — your quiet assistant" },
+      {
+        name: "description",
+        content:
+          "Panjika is a quiet personal assistant for work, life, schedule, tasks, reminders and habits.",
+      },
+      { property: "og:title", content: "Panjika — your quiet assistant" },
+      {
+        property: "og:description",
+        content: "Manage your life through conversation; the assistant keeps the plan.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "theme-color", content: "#f8f8f2", media: "(prefers-color-scheme: light)" },

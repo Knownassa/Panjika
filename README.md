@@ -1,65 +1,114 @@
-# Quiet Day Assistant
+# Serial AI Builder — Single Agent / One Task Ledger
 
-Build a NEW real, responsive, mobile-first web/PWA app named **AmarCal** (working project title), positioned as a QUIET PERSONAL AI ASSISTANT for work, life, schedule, tasks, reminders and habits. This is an application implementation request, not a marketing landing page or an architecture proposal. Implement a compelling, polished usable MVP.
+Portable local-first development workflow for **Freebuff**, **OpenCode**, **Codex**, and other coding assistants. Instead of separate AI teams or a hosted orchestration platform, the same agent performs planning → design → coding → debugging → testing → security → documentation **in sequence**.
 
-PRIMARY PRODUCT PRINCIPLE:
-"The user manages their life through conversations, and the assistant maintains the plan." Assistant-first, not calendar-first. The assistant understands context, task types, user preferences, connected work tools, previous conversation and schedule history. It gives reminders and proactive help selectively ONLY when the plan is at risk (deadline with insufficient reserved time, conflict, repeated postponement), not repetitive motivational notifications. Realistic heuristics; do not pretend that AI detects emotions or knows the user's actual productivity without data.
+## Files
 
-DESIGN / UX — VERY IMPORTANT:
-- A distinctive 2026-quality polished productivity product, not generic Lovable boilerplate, not a landing page.
-- Calm, editorial, premium minimal visual style: warm off-white app canvas (#F7F8F6 approx), dark graphite typography, restrained indigo/blue-violet accent, clean hairline borders, subtle surface elevation, large readable headings, excellent whitespace and information hierarchy, subtle considered motion, rounded cards without excessive gradients. Great dark mode too. Accessible contrast.
-- Desktop: compact left navigation rail/sidebar; centered Today content and assistant panel; context sidebar where relevant. Mobile: thumb-friendly bottom navigation (Assistant, Calendar, Tasks, More), chat composer anchored near bottom when in chat, responsive calendar, dialogs that work on small devices. Use consistent icons, skeletons, empty/error/loading states, keyboards and accessible controls.
-- Primary sections: Assistant (inbox/chat), Today, Calendar, Tasks (with each task conversation), Habits, Notes, Activity/History, Integrations, Settings. On mobile "More" contains less-common sections.
-- The first-run Today/home layout should immediately feel useful; a simple user-selectable widget organization with core cards: Today timeline, priorities, next reminder, habits, assistant's attention-needed suggestions, quick capture. Customizations must be manually controllable; AI layout suggestions are opt-in. No crowded giant dashboard.
-- Support first-time setup: choose general role/work type (student, designer, developer, freelancer, professional, personal), usual availability/timezone, assistant behavior (Quiet / Balanced default / Active), notification settings, and preferred routine goals. Skippable. Provide helpful sample demo data ONLY when user explicitly clicks 'Explore demo'; never masquerade sample content as actual synced data.
-- Beautiful initial visual content including an assistant inbox with sample conversation in demo mode and realistic task details. Provide meaningful microcopy.
-
-FUNCTIONAL, NON-PLACEHOLDER MVP:
-1) Assistant messaging: main chat thread, actual sending/receiving messages persisted locally, message history, helpful inline action cards and quick reply actions. Support plain language like "Remind me tomorrow at 5 to send invoice", "Schedule 90 minutes to work on homepage Friday", "I couldn't finish my design task, move it to tomorrow", "Create a reading habit three evenings a week", "What is on my schedule?". Implement safe simple command recognition and clear previews, and use Lovable's supported integrated AI server functionality IF available. If real generative AI needs a cloud service/auth or key, implement capability behind a clear connection/settings state; never fake an AI response claiming real integration. For ambiguous commands ask for clarification. Always distinguish proposed actions from completed ones. No silent external edits.
-2) Calendar: functioning day/week/month/agenda (at minimum good week + month and day detail), create/edit/delete personal events, drag-to-reschedule if feasible, conflict detection, time-block tasks, local timezone handling, repeats if practical, custom start/end times.
-3) Tasks: create/update/complete/prioritize tasks, type/work category, due date, manual/estimated duration, status, project/source, attached notes, ability to reserve one or many calendar time blocks. Each task has its OWN dedicated conversation panel/thread with stored contextual messages, related timeline/history, and intelligent contextual suggestions (design, development, study, meeting, errands). AI can propose splitting large tasks and scheduling remaining effort.
-4) Reminders: create scheduled reminders with lead time, recurring options if possible, in-app notification inbox plus browser notifications with permission and service-worker support when supported. Clearly explain browser/PWA limitations: device notification permissions and browser support; no guarantee of offline push when closed. Users can snooze, complete, reschedule.
-5) Habits: simple habit builder, frequencies/duration/target, completion tracking, weekly summary, missing-day recovery suggestions without judgement.
-6) Notes: functioning quick notes, full editor, searchable, optional links to tasks/events. Unified global search across internal content if feasible.
-7) Smart Assist: meaningful detection for overdue task, approaching deadline with no time block, overlapped events, repeated snoozing, overloaded day. Only suggest after meaningful threshold and respect Quiet/Balanced/Active settings, deduplicate and snooze suggestions, 'Don't suggest again' control. Use actionable suggestions; no intrusive endless alerts.
-8) Activity & change history: persist previous and new event start/end times, old/new task deadline/status, time of change and actor/source; readable item timeline. Users can see "moved from 10 AM to 2 PM" and revert eligible PERSONAL scheduling edits; do NOT imply external reversions unless connected.
-9) Offline-first behavior: add/edit notes/tasks/events/habits locally when disconnected, preserve user state through reload, clear sync status. Prefer IndexedDB with a reliable library and an app data layer; don't rely on ephemeral in-memory-only state. Make it installable as PWA if feasible. Safely design for later cloud syncing, with an explicit pending/sync interface only when actual sync exists.
-10) Integrations: build a well-designed Connect Apps page with Google Calendar, Slack, Asana, Jira cards showing 'Not connected' and what each WOULD enable; when provider OAuth and backend credentials are missing, use honest 'Setup required' rather than fake connection toggles. MVP scope: community edition may include basic calendar/ICS import/export; premium later offers two-way Google Calendar, Asana/Jira assigned tasks, Slack followups. Editable personal calendar time blocks MUST NOT implicitly update Jira task due dates; show proposed affected source, ask for approval, and clearly distinguish planned focus blocks vs external deadlines. Add a meaningful integration permission/scope UI.
-11) Settings & trust: personal profile, timezone, quiet hours, reminder sensitivity, privacy controls including whether notes/task data are eligible for AI context, assistant memory view/edit/clear, external action approval preferences, export JSON/ICS where practical, dark mode, reset demo.
-12) Community vs Cloud: open-source COMMUNITY is a usable offline planner (calendar, notes, tasks, reminders, basic habits, local history, import/export, manual layouts). Cloud/Pro is a FUTURE tier offering managed contextual AI, proactive cross-app review, real cloud sync, automated backup, advanced integrations, enhanced history/automation. In-app plan comparison is fine, but NEVER fake paid checkout, Stripe subscription, or cloud sync. If account auth/database available with Lovable Cloud, build a sensible foundation, but do not compromise first-run local functionality.
-13) Mobile & web: single responsive web app/PWA now, not claim to have released Android/iOS native apps.
-14) Error handling, accessibility, validation, functional toolbar items and menus. Avoid dead-end buttons.
-
-CRITICAL REALISM:
-- Never show fabricated "Slack/Asana connected" or external updates as real; demonstrate scenarios in clearly labeled demo mode only.
-- If AI integration is not ready, show meaningful local command parser/scheduling assistant fallback with explicit label; no misleading claim that external connected sources have been reviewed.
-- A local reminder is distinct from a push notification; do not promise that browser notifications fire when the app/PWA is closed unless implemented reliably.
-- Support production-minded data isolation where cloud auth is added; no sensitive API secrets client-side.
-- Design the data model (events, tasks, reminders, habits, notes, messages, task conversations, activity log, saved preferences, integrations) cleanly enough for an eventual hosted service and sync.
-- Start with robust end-to-end flows instead of dozens of decorative screens. Prioritize actual usable Today, Assistant, Tasks, Calendar and contextual task conversations.
-- Place a clear 'Demo' entry point for exploration and showcase elegant, plausible content only after opting into demo.
-
-Acceptance criteria: New user can create a task via simple UI or assistant command, have a task-specific conversation, schedule work on a calendar, reschedule it and inspect its history, create/complete a habit, write a note, configure assistant intervention setting, see consistent persistent data after refresh, and use the app at narrow mobile width. User should be able to clearly understand what is truly functional vs future premium or unconnected external integrations.
-
-Please implement the actual application and thoroughly polish its layout and flows.
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/e6cf7a4f-2044-428a-abbc-cc2f5db51cf9).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+```text
+my-project/
+├── AGENTS.md                              # Persistent rules for the coding agent
+├── TASKS.md                               # The ONLY task list, project progress and resume checkpoint
+├── task-viewer.html                       # Standalone browser dashboard (read-only)
+├── VIEWER.md                              # Dashboard instructions
+└── .agents/
+    └── skills/
+        └── serial-feature-builder/
+            └── SKILL.md                   # Reusable discoverable skill
 ```
+
+Copy all three files/paths into the **root of each app**. Keep your application's other files intact. These Markdown files run nothing on their own: a coding agent must read them and execute the project commands locally.
+
+## Start immediately
+
+In your project directory, open Freebuff, OpenCode, Codex, or another agent, then send:
+
+> Read `AGENTS.md` and `TASKS.md`. Use the `serial-feature-builder` skill if available. Inspect the existing repository, create a specific feature backlog in `TASKS.md`, then implement **one feature at a time**. Test every persistence change using a separate local test database with the same SQL dialect as production. Update `TASKS.md` with real evidence after each feature. Continue with the next unblocked feature without starting parallel agents. Do not push or deploy without my approval.
+
+To resume in a new session:
+
+> Continue from `TASKS.md`. Finish the currently active feature first, perform local tests and security review, update progress, and proceed to the next ready feature.
+
+## How each app discovers it
+
+| Tool | Native approach |
+|---|---|
+| Codex | Reads root `AGENTS.md`; discovers `.agents/skills/serial-feature-builder/SKILL.md`. You can ask it explicitly to use the skill. |
+| OpenCode | Reads root `AGENTS.md`; discovers compatible `.agents/skills/` definitions. You can reference `serial-feature-builder`. |
+| Freebuff | Supports `.agents/skills/<name>/SKILL.md`; also explicitly ask it to read `AGENTS.md` and `TASKS.md`. |
+| Other local coding agents | Paste the start prompt and explicitly point it to the two root Markdown files; their automatic discovery varies. |
+
+Official docs: [Codex AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [OpenCode rules](https://docs.opencode.ai/docs/rules/) · [OpenCode skills](https://docs.opencode.ai/docs/skills/) · [Freebuff skills](https://github.com/CodebuffAI/freebuff/blob/main/common/src/templates/initial-agents-dir/skills/README.md)
+
+## Visual task dashboard (zero dependencies)
+
+The bundle now includes **`task-viewer.html`**. It turns your existing `TASKS.md` into a clickable project dashboard with a progress ring, feature list, kanban board, detailed tickets, acceptance checklist progress, local DB evidence, checkpoints and release readiness.
+
+**Recommended local auto-refresh (no package installation):** Place `task-viewer.html` beside `TASKS.md`, open a terminal in that folder and run:
+
+```bash
+python3 -m http.server 8765 --bind 127.0.0.1
+```
+
+Open `http://127.0.0.1:8765/task-viewer.html` in your browser. The page reads `TASKS.md` automatically and refreshes every 10 seconds while visible. It also recognizes `task.md`/`TASK.md`/`tasks.md` if that is the project's filename.
+
+**Without running a server:** Open the HTML directly and use **Open TASKS.md** or drag a Markdown file into the page. Where supported, Chromium's file picker reconnects via a stored file handle, subject to permission. If that is not supported, select the updated file manually when needed. The bundled file preview is a static example, not live progress.
+
+The dashboard is **read-only**. Agents continue to update `TASKS.md`; the viewer never changes it. See [VIEWER.md](VIEWER.md) for details.
+
+## Local database — recommended approach (no Docker)
+
+| Application uses | Local testing database |
+|---|---|
+| PostgreSQL / Neon | Native **PostgreSQL**, separate `<app>_test` database |
+| SQLite | SQLite local/in-memory test file |
+| Other production DB | Same engine/version family locally when possible; don't silently substitute SQLite |
+
+### Fedora: PostgreSQL one-time setup (manual; not performed automatically)
+
+Only if PostgreSQL isn't already available. This installs a local database server on your computer:
+
+```bash
+sudo dnf install postgresql postgresql-server
+sudo postgresql-setup --initdb
+sudo systemctl enable --now postgresql
+```
+
+> If a Postgres cluster already exists, **do not reinitialize it**. Check `systemctl status postgresql` first. Fedora's packaged PostgreSQL version depends on Fedora release. Installing server packages requires your permission.
+
+Create an isolated DB and least-privilege role **manually after confirming it is local**, choosing a new strong test-only password (do not share it in chat). Example via `sudo -u postgres psql`:
+
+```sql
+CREATE ROLE app_test LOGIN PASSWORD 'REPLACE_WITH_LOCAL_RANDOM_PASSWORD';
+CREATE DATABASE app_test OWNER app_test;
+```
+
+Do **not** use `postgres` admin credentials for tests. Configure `.env.test.local` or equivalent locally with your project's own driver/ORM; add that file to `.gitignore`. Example (replace password privately):
+
+```text
+DATABASE_URL=postgresql://app_test:LOCAL_TEST_PASSWORD@127.0.0.1:5432/app_test
+```
+
+Test with the project's migration command against this test DB. Do not run destructive migrations against an unknown database. Use synthetic fixtures, not production exports.
+
+Fedora instructions: [Fedora Developer Portal — PostgreSQL](https://developer.fedoraproject.org/tech/database/postgresql/about.html) · [PostgreSQL official Red Hat-family packages](https://www.postgresql.org/download/linux/redhat/).
+
+### Simple DB-less or SQLite applications
+
+No PostgreSQL installation necessary. The agent should use native SQLite or the project's already configured in-memory DB. Local test database requirements still apply: deterministic fixtures, migrations when applicable, and an isolated test environment.
+
+## Progress calculation
+
+Progress is based on **verified DONE task weights**, not lines of code or the agent's confidence. A milestone with tickets weighted 3, 5, and 2 only counts a ticket after its acceptance checks genuinely pass. `TASKS.md` holds priorities, dependencies, evidence, blockers and next actions.
+
+## Expected behavior
+
+- One feature `IN_PROGRESS`, other features queued.
+- Every successful feature includes implementation and test evidence, and DB tests when needed.
+- Failed tests generate diagnosis/fixes for the *same* feature, not unrelated new work.
+- Status and next exact action always written to `TASKS.md` before stopping.
+- Nothing claims production readiness without explicit verification and necessary approval.
+- No background work after an agent session ends. The files make the workflow **resumable**, not independently always-on.
+
+## Suggested custom prompt for existing projects
+
+> Inspect this existing app first and do not replace its architecture. Reconcile the real repo with TASKS.md, preserve all my current changes, identify the smallest incomplete feature, and continue in a serial development-test-security loop. The local test database must match production's SQL dialect. Never fake tests or mark a feature done without evidence.
