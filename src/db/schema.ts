@@ -99,6 +99,7 @@ export const events = pgTable("events", {
   demo: boolean("demo").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+  userId: uuid("user_id").references(() => users.id),
 });
 
 // Reminders table

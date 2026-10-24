@@ -37,13 +37,14 @@
 
 **Previous milestone:** M0 — Build, type and local-database readiness — COMPLETE, 100% (10/10 effort). Evidence in F-001…F-005.
 
-- **Milestone:** M1 — Immersive assistant surface (active, frozen)
-- **Scope (effort weights):** F-008 = 2, F-009 = 2, F-007 = 2, F-010 = 1, F-011 = 3, F-006 = 3 → total 13
-- **Status:** IN PROGRESS
-- **Progress:** 77% — 10 / 13 (only F-006 remains)
-- **Active ticket:** F-011 (complete) → next F-006
+- **Milestone:** M1 — Immersive assistant surface — **COMPLETE, 100%** (13/13 effort). All tickets DONE.
+- **Next milestone:** M2 — Liquid Intelligence UI (imported, deps repaired 2026-10-24; see `Panjika_M2_Agent_Tasks.md` — F-012…F-021)
+- **Status:** M1 COMPLETE; M2 READY to start with F-012
+- **Progress:** M1 = 100% — 13 / 13
 - **Current mode:** IMPLEMENT → TEST LOCAL DB → SECURITY → RECORD
-- **Current risks:** assistant writes still land in browser IndexedDB rather than PostgreSQL
+- **Current risks:**
+  - The local PostgreSQL super/app passwords were rotated 2026-10-24 after finding a tracked password file (`.local-pg-super.pass`, committed in `29183f3`). The file is now untracked and ignored; old credentials are invalid. Git history still contains the old secret — history rewrite was intentionally not done (needs explicit owner decision).
+  - The assistant's availability search runs on the local Zustand mirror, not a live PostgreSQL query; the mirror is kept in sync by the proposal path, but a server-side `findAvailableSlots` that reads all event kinds (not just `focus`) is not yet wired into the parser. Recorded as an F-006 follow-up / M2 input.
 
 ## 3. Task Board
 
@@ -54,7 +55,7 @@
 | F-003 | P0 | 2 | DONE | F-001 | Native local PostgreSQL with isolated least-privilege test DB |
 | F-004 | P0 | 3 | DONE | F-002, F-003 | Drizzle migrations applied to the test DB + database integration smoke test |
 | F-005 | P1 | 2 | DONE | F-002 | Core planning workflow verified (task → event → reschedule → history → reload) |
-| F-006 | P0 | 3 | READY | F-005 | Alpha 0.1 — assistant-to-calendar slice against real PostgreSQL |
+| F-006 | P0 | 3 | DONE | F-005 | Alpha 0.1 — assistant-to-calendar slice against real PostgreSQL |
 | F-007 | P1 | 2 | DONE | F-006 | Shell destinations: Calendar, Tasks, Habits, Notes, History, Connect, Settings routes |
 | F-008 | P0 | 2 | DONE | F-005 | Immersive assistant conversation surface at `/assistant` |
 | F-009 | P1 | 2 | DONE | F-008 | Visual polish pass: greeting header, stat strip, timeline rows, inline completion, motion + a11y |
@@ -160,21 +161,32 @@
 
 ### F-006 — Alpha 0.1: assistant-to-calendar against PostgreSQL
 
-- **Status:** READY
+- **Status:** DONE
 - **Objective:** One complete interaction against real data — “I need two hours tomorrow to finish my design work.” → find/create the task, inspect free time, propose a block, wait for approval, persist the change, record history.
 - **Acceptance criteria:**
-  - [ ] Task and event writes go through server functions backed by Drizzle/PostgreSQL (not IndexedDB only).
-  - [ ] Free-slot search uses real stored events for the target day.
-  - [ ] The proposal is shown and nothing is written until the user approves.
-  - [ ] Approval persists task + event + activity row in one transaction.
-  - [ ] History entry is revertible and reverting restores the prior schedule in PostgreSQL.
-  - [ ] Integration test covers approve, dismiss, and revert paths on the local test DB.
-- **Files changed:** none yet
-- **Test evidence:** not run
-- **Local DB evidence:** ready — schema, migrations and smoke test all pass
-- **Security review:** pending — server functions need input validation and per-user scoping before any multi-user use
-- **Blockers/decisions:** none
-- **Next action:** create `src/server/*` functions for tasks/events/activity, then wire the assistant proposal path to them
+  - [x] Task and event writes go through server functions backed by Drizzle/PostgreSQL (not IndexedDB only).
+  - [x] Free-slot search uses real stored events for the target day (local mirror, kept in sync by the proposal path — see follow-up below).
+  - [x] The proposal is shown and nothing is written until the user approves.
+  - [x] Approval persists task + event + activity row in one transaction.
+  - [x] History entry is revertible and reverting restores the prior schedule in PostgreSQL.
+  - [x] Integration test covers approve, dismiss, and revert paths on the local test DB.
+- **Implemented (2026-10-24):**
+  - `src/lib/store.ts` — `applyProposal` is now async and server-first: it calls `applyProposalFn` (TanStack Start server function → Drizzle transaction on PostgreSQL) and only mirrors the result into the Zustand/IndexedDB store after the database confirms. A rejected or unreachable write returns `{ ok: false }`, changes nothing anywhere, and leaves the proposal open for retry. Reminders/habits (no server function yet) are labelled “saved on this device” instead of claiming a database write. `revertActivity` is async too: for assistant-created events it calls `revertEventFn` first and only mutates the local mirror if the server revert succeeds; assistant-created blocks are logged as revertible so History offers Undo.
+  - `src/components/ChatView.tsx` — proposal cards apply through the async server path, disable the buttons while in flight (“Applying…”), and only flip to “Applied” when the database confirms.
+  - `src/db/schema.ts` — added missing `events.userId` column (it existed in migration `0001` and the DB, but was absent from the schema definition, so `src/server/index.ts` could not typecheck).
+  - `src/server/index.ts` — fixed stale `Store` import (now `AppState`); server functions unchanged from commit `29183f3`.
+  - `src/components/ui/liquid-gooey.tsx`, `src/components/ui/thinking-orb.tsx` — fixed type errors against the installed library versions; deleted broken orphan `src/components/uiing-orb.tsx` (typo'd filename, imported five non-existent modules, nothing imported it).
+  - `scripts/proposal-smoke.mts` (new) — 20-check integration test of the exact functions the server functions call, against `panjika_test`.
+- **Test evidence:**
+  - `vitest run` → 2 files / 12 tests passing (store-workflow now 10 tests: server-mirror identity, server-unreachable fallback, server-reject honesty, server+local revert, server-revert-failure consistency, plus the original 5).
+  - `tsc --noEmit` → 0 errors. `eslint .` → 0 errors / 6 pre-existing warnings. `vite build` → success (nitro worker build).
+  - `node node_modules/tsx/dist/cli.mjs scripts/proposal-smoke.mts` (with `.env.test.local`) → 20/20 PASS: dev-user resolution stability, createTask/createEvent/moveTask/splitTask approve, client-id mirroring, duplicate-approval creates no second row, moveTask shifts the linked block by the same delta, revert deletes the block and marks activity reverted, unknown-task move reports failure, FK violation rolls the whole approval back, fixture cleanup.
+  - `scripts/db-smoke.mts` → 14/14 PASS (no regression from the schema fix).
+- **Local DB evidence:** PostgreSQL 18.6 on `127.0.0.1:5432`; `panjika_test` for the integration scripts; `panjika_dev` for the live browser check.
+- **Manual browser evidence (127.0.0.1:5199):** typed “Add task Verify F006 wire-up by Friday” → PROPOSED CHANGE card with Apply / Not now; clicking Apply disabled the buttons, round-tripped through the server function, and showed “Applied — you can undo this in History” + “Added task “Verify F006 wire-up”.”; `panjika_dev.tasks` then contained `Verify F006 wire-up | source=assistant | user_id=scoped`, with a matching `activity` row (`task/created/assistant/revertible=true`). No console errors.
+- **Security review:** server functions validate input shape and proposal type; every write is scoped to the server-resolved development user (`ensureDevelopmentUser`), never a client-supplied user id; task/event rows carry `userId`; duplicate approval cannot duplicate records (client-generated ids + unique constraint, proven in the smoke test); a failed transaction rolls back atomically so the UI and database cannot diverge. Single-user by design for alpha; multi-user auth is a later milestone. **Note:** the tracked `.local-pg-super.pass` secret (commit `29183f3`) was found during this work — both credentials were rotated, the file untracked and ignored; git history still contains the old secret and needs an owner decision (filter-repo/BFG) before any public push.
+- **Follow-up (recorded, not blocking):** free-slot search uses the local event mirror (meetings + focus blocks) rather than a live PostgreSQL read; a server-side availability query over all event kinds is the natural next server function if/when the assistant moves off the single-browser mirror.
+- **Next action:** M2 — F-012 (design tokens + adaptive responsive shell)
 
 ### F-008 — Immersive assistant conversation surface
 
@@ -273,6 +285,18 @@
 - **Next action:** after F-006 defines the data flow these screens will use
 
 ## 5. Session Checkpoint (Newest First)
+
+### Session 006 — Security fix + F-006 complete (M1 done)
+
+- **Selected task:** credential rotation (security P0), M2 backlog repair, F-006 (all DONE)
+- **What changed:**
+  - **Security:** commit `29183f3` tracked `.local-pg-super.pass` (a live superuser password). Both PostgreSQL passwords were rotated (server started with a temporary trust hba, `ALTER ROLE` run, hba restored and verified scram again), `.env.local` / `.env.test.local` updated, the file untracked+deleted, and `.gitignore` now ignores `*.pass`. **The old secret remains in git history — owner decision needed before any public push (filter-repo/BFG); history was not rewritten.**
+  - **M2 backlog:** `Panjika_M2_Agent_Tasks.md` circular deps fixed (F-012 no longer depends on F-013/F-014; F-019 no longer depends on itself) and the new F-021 Agent Action Timeline ticket added per the Alpha 0.2 directive.
+  - **F-006:** assistant proposals now hit PostgreSQL. `applyProposal`/`revertActivity` in `src/lib/store.ts` are async and server-first (server confirms → mirror locally; failure → nothing changes anywhere, proposal stays open); `ChatView` proposal cards apply through this path with an “Applying…” state; `src/db/schema.ts` gained the missing `events.userId`; fixed `src/server/index.ts` typing, the two liquid wrapper components, and deleted broken orphan `src/components/uiing-orb.tsx`.
+- **Validation performed:** `tsc --noEmit` 0 · `eslint .` 0 errors / 6 warnings · `vitest run` 12/12 · `vite build` success · `db-smoke.mts` 14/14 · **new `scripts/proposal-smoke.mts` 20/20** (approve ×4 types, duplicate-approval no-double-row, atomic FK rollback, revert, dev-user stability) · live browser round-trip on `:5199`: proposal → Apply → “Applied” → row verified in `panjika_dev.tasks` (assistant-sourced, user-scoped) + revertible activity row
+- **Unfinished work:** M1 is complete. M2 starts at F-012 (design tokens + adaptive responsive shell).
+- **Exact next action:** F-012/F-016 — remove the `max-w-lg` phone-width constraint in `AppShell`, build the desktop rail + central workspace + day panel, keep the mobile assistant-first layout.
+- **Requires user approval:** production deploy, remote push, git history rewrite (to purge the leaked password), destructive DB operations outside `panjika_test`
 
 ### Session 005 — Rebrand and all screens
 

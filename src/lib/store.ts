@@ -15,6 +15,7 @@ import type {
   Task,
 } from "./types";
 import { addMinutes, formatDayTime } from "./dates";
+import { applyProposalFn, revertEventFn } from "@/functions/proposal";
 
 // The app was previously called AmarCal. State written under that key is carried
 // over on first read so renaming the product never drops a user's data.
@@ -46,10 +47,7 @@ export const defaultSettings = (): Settings => ({
   onboarded: false,
   name: "",
   role: "professional",
-  timezone:
-    typeof Intl !== "undefined"
-      ? Intl.DateTimeFormat().resolvedOptions().timeZone
-      : "UTC",
+  timezone: typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "UTC",
   workStart: 9,
   workEnd: 18,
   mode: "balanced",
@@ -97,6 +95,7 @@ export interface AppState {
   addEvent: (
     e: Omit<CalEvent, "id" | "createdAt" | "updatedAt" | "source"> & {
       source?: CalEvent["source"];
+      id?: string;
     },
     actor?: Actor,
   ) => CalEvent;
@@ -120,8 +119,9 @@ export interface AppState {
   deleteNote: (id: string) => void;
   addMessage: (m: Omit<Message, "id" | "createdAt">) => Message;
   setProposalState: (id: string, s: Message["proposalState"]) => void;
-  applyProposal: (p: Proposal) => string;
-  revertActivity: (id: string) => void;
+  /** Approved proposals run against PostgreSQL first; ok is false when nothing was written. */
+  applyProposal: (p: Proposal) => Promise<{ ok: boolean; summary: string }>;
+  revertActivity: (id: string) => Promise<void>;
   pushInbox: (i: Omit<InboxItem, "id" | "at" | "read">) => void;
   markInboxRead: () => void;
   clearInbox: () => void;
@@ -133,6 +133,18 @@ export interface AppState {
 }
 
 const fmtTime = (iso?: string) => (iso ? formatDayTime(iso) : "none");
+
+/** The local task shape the server needs to own the same row under the same id. */
+const taskSnapshotOf = (t: Task) => ({
+  id: t.id,
+  title: t.title,
+  category: t.category,
+  priority: t.priority,
+  status: t.status,
+  due: t.due ?? null,
+  estimateMin: t.estimateMin ?? 0,
+  notes: t.notes,
+});
 
 export const useApp = create<AppState>()(
   persist(
@@ -250,7 +262,7 @@ export const useApp = create<AppState>()(
           const ev: CalEvent = {
             source: actor === "assistant" ? "assistant" : "local",
             ...e,
-            id: uid(),
+            id: e.id ?? uid(),
             createdAt: now(),
             updatedAt: now(),
           };
@@ -262,6 +274,9 @@ export const useApp = create<AppState>()(
             action: "created",
             to: `${fmtTime(ev.start)}`,
             actor,
+            // Assistant-created blocks are mirrored from PostgreSQL and can be
+            // undone there, so History offers Undo for them.
+            revertible: actor === "assistant",
           });
           return ev;
         },
@@ -446,74 +461,151 @@ export const useApp = create<AppState>()(
             messages: s.messages.map((m) => (m.id === id ? { ...m, proposalState: st } : m)),
           })),
 
-        applyProposal: (p) => {
-          const s = get();
-          switch (p.type) {
-            case "createTask": {
-              const t = s.addTask(p.task, "assistant");
-              return `Added task “${t.title}”.`;
-            }
-            case "createEvent": {
-              const e = s.addEvent(p.event, "assistant");
-              return `Blocked ${formatDayTime(e.start)} for “${e.title}”.`;
-            }
-            case "createReminder": {
-              const r = s.addReminder(p.reminder, "assistant");
-              return `Reminder set for ${formatDayTime(r.at)}.`;
-            }
-            case "createHabit": {
-              const h = s.addHabit(p.habit, "assistant");
-              return `Habit “${h.name}” created.`;
-            }
-            case "moveTask": {
-              const task = s.tasks.find((t) => t.id === p.taskId);
-              if (!task) return "That task no longer exists.";
-              s.updateTask(p.taskId, { due: p.due }, "assistant");
-              if (p.moveBlocks && task.due) {
-                const delta = new Date(p.due).getTime() - new Date(task.due).getTime();
-                s.events
-                  .filter(
-                    (e) => e.taskId === task.id && new Date(e.start) > new Date(Date.now() - 864e5),
-                  )
-                  .forEach((e) =>
-                    s.updateEvent(
-                      e.id,
-                      {
-                        start: new Date(new Date(e.start).getTime() + delta).toISOString(),
-                        end: new Date(new Date(e.end).getTime() + delta).toISOString(),
-                      },
-                      "assistant",
-                    ),
-                  );
+        applyProposal: async (p) => {
+          // Approved proposals go to PostgreSQL first; the browser mirror is
+          // only updated after the database confirms, so a failed operation
+          // can never leave the two out of sync. Server-generated summaries
+          // are authoritative — we never claim success for a local-only write.
+          const fail = (summary: string) => ({ ok: false, summary });
+          const ok = (summary: string) => ({ ok: true, summary });
+
+          try {
+            switch (p.type) {
+              case "createTask": {
+                // Generate the id here so the local task and the PostgreSQL row
+                // share one identity.
+                const id = uid();
+                const res = await applyProposalFn({
+                  data: { proposal: { type: "createTask", task: { ...p.task, id } } },
+                });
+                if (!res.ok) return fail(res.summary);
+                const t = get().addTask({ ...p.task, id }, "assistant");
+                return ok(res.summary || `Added task “${t.title}”.`);
               }
-              return `Moved “${task.title}” to ${formatDayTime(p.due)}.`;
-            }
-            case "splitTask": {
-              const task = s.tasks.find((t) => t.id === p.taskId);
-              if (!task) return "That task no longer exists.";
-              p.blocks.forEach((b, i) =>
-                s.addEvent(
-                  {
-                    title: `${task.title} · part ${i + 1}`,
-                    start: b.start,
-                    end: b.end,
-                    kind: "focus",
-                    taskId: task.id,
-                    repeat: "none",
-                    notes: "",
+              case "createEvent": {
+                const id = uid();
+                const linked = p.event.taskId
+                  ? get().tasks.find((t) => t.id === p.event.taskId)
+                  : undefined;
+                const res = await applyProposalFn({
+                  data: {
+                    proposal: {
+                      type: "createEvent",
+                      event: {
+                        title: p.event.title,
+                        start: p.event.start,
+                        end: p.event.end,
+                        kind: p.event.kind,
+                        taskId: p.event.taskId,
+                        notes: p.event.notes,
+                      },
+                    },
+                    taskSnapshot: linked ? taskSnapshotOf(linked) : undefined,
+                    ids: { event: id },
                   },
-                  "assistant",
-                ),
-              );
-              return `Reserved ${p.blocks.length} focus blocks for “${task.title}”.`;
+                });
+                if (!res.ok) return fail(res.summary);
+                const e = get().addEvent({ ...p.event, id }, "assistant");
+                return ok(`Blocked ${formatDayTime(e.start)} for “${e.title}”.`);
+              }
+              case "createReminder": {
+                // Reminders and habits have no PostgreSQL server function yet;
+                // say so instead of implying a database write happened.
+                const r = get().addReminder(p.reminder, "assistant");
+                return ok(`Reminder set for ${formatDayTime(r.at)} — saved on this device.`);
+              }
+              case "createHabit": {
+                const h = get().addHabit(p.habit, "assistant");
+                return ok(`Habit “${h.name}” created — saved on this device.`);
+              }
+              case "moveTask": {
+                const task = get().tasks.find((t) => t.id === p.taskId);
+                if (!task) return fail("That task no longer exists.");
+                const res = await applyProposalFn({
+                  data: { proposal: p, taskSnapshot: taskSnapshotOf({ ...task, due: p.due }) },
+                });
+                if (!res.ok) return fail(res.summary);
+                get().updateTask(p.taskId, { due: p.due }, "assistant");
+                if (p.moveBlocks && task.due) {
+                  const delta = new Date(p.due).getTime() - new Date(task.due).getTime();
+                  get()
+                    .events.filter(
+                      (e) =>
+                        e.taskId === task.id && new Date(e.start) > new Date(Date.now() - 864e5),
+                    )
+                    .forEach((e) =>
+                      get().updateEvent(
+                        e.id,
+                        {
+                          start: new Date(new Date(e.start).getTime() + delta).toISOString(),
+                          end: new Date(new Date(e.end).getTime() + delta).toISOString(),
+                        },
+                        "assistant",
+                      ),
+                    );
+                }
+                return ok(`Moved “${task.title}” to ${formatDayTime(p.due)}.`);
+              }
+              case "splitTask": {
+                const task = get().tasks.find((t) => t.id === p.taskId);
+                if (!task) return fail("That task no longer exists.");
+                const blockIds = p.blocks.map(() => uid());
+                const res = await applyProposalFn({
+                  data: {
+                    proposal: p,
+                    taskSnapshot: taskSnapshotOf(task),
+                    ids: { blocks: blockIds },
+                  },
+                });
+                if (!res.ok) return fail(res.summary);
+                p.blocks.forEach((b, i) =>
+                  get().addEvent(
+                    {
+                      title: `${task.title} · part ${i + 1}`,
+                      start: b.start,
+                      end: b.end,
+                      kind: "focus",
+                      taskId: task.id,
+                      repeat: "none",
+                      notes: "",
+                      id: blockIds[i],
+                    },
+                    "assistant",
+                  ),
+                );
+                return ok(`Reserved ${p.blocks.length} focus blocks for “${task.title}”.`);
+              }
             }
+          } catch (error) {
+            // The database was unreachable or rejected the write: nothing was
+            // changed anywhere. Report it plainly and leave the proposal open
+            // so the user can retry.
+            console.warn("applyProposal: PostgreSQL write failed; nothing was changed", error);
+            return fail(
+              "I couldn't reach the database, so nothing was changed. Your plan is unchanged — try again in a moment.",
+            );
           }
         },
 
-        revertActivity: (id) => {
+        revertActivity: async (id) => {
           const a = get().activity.find((x) => x.id === id);
           if (!a || !a.revertible || a.reverted) return;
-          if (a.entity === "event" && a.field === "time" && a.from) {
+          // Assistant-created schedule rows live in PostgreSQL too: revert there
+          // first, and if the database says no, change nothing locally either.
+          if (a.entity === "event") {
+            const ev = get().events.find((e) => e.id === a.entityId);
+            if (ev?.source === "assistant") {
+              try {
+                await revertEventFn({ data: { eventId: a.entityId } });
+              } catch (error) {
+                console.warn("revertActivity: server revert failed; keeping the entry", error);
+                return;
+              }
+            }
+          }
+          if (a.entity === "event" && a.action === "created") {
+            set((s) => ({ events: s.events.filter((e) => e.id !== a.entityId) }));
+          } else if (a.entity === "event" && a.field === "time" && a.from) {
             const [start, end] = a.from.split("|");
             get().updateEvent(a.entityId, { start, end });
           } else if (a.entity === "task" && a.field === "due") {

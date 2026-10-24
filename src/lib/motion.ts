@@ -8,12 +8,10 @@ export type MotionIntensity = "full" | "subtle" | "off";
 export function useMotion() {
   const settings = useApp((s) => s.settings);
   const reducedMotion =
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const intensity: MotionIntensity = reducedMotion || settings.motionIntensity === "off"
-    ? "off"
-    : settings.motionIntensity;
+  const intensity: MotionIntensity =
+    reducedMotion || settings.motionIntensity === "off" ? "off" : settings.motionIntensity;
 
   return {
     full: intensity === "full",

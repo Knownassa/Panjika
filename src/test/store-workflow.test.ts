@@ -1,6 +1,15 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { defaultSettings, useApp } from "@/lib/store";
+
+// The store pushes approved proposals through a TanStack Start server function
+// (PostgreSQL). Tests stub that boundary and verify the local mirror + fallback.
+vi.mock("@/functions/proposal", () => ({
+  applyProposalFn: vi.fn(async () => ({ ok: true, summary: "ok", events: [] })),
+  revertEventFn: vi.fn(async () => ({ ok: true })),
+}));
+
+import { applyProposalFn, revertEventFn } from "@/functions/proposal";
 
 const reset = () =>
   useApp.setState({
@@ -82,14 +91,14 @@ describe("Core planning workflow", () => {
     expect(useApp.getState().activity.some((a) => a.action === "reverted")).toBe(true);
   });
 
-  it("applies an assistant proposal only when applied", () => {
+  it("applies an assistant proposal only when applied", async () => {
     const before = useApp.getState().tasks.length;
     const task = useApp.getState().addTask({ title: "Review contract" });
 
     // A proposal is data until it is applied.
     expect(useApp.getState().tasks).toHaveLength(before + 1);
 
-    useApp.getState().applyProposal({
+    await useApp.getState().applyProposal({
       type: "moveTask",
       taskId: task.id,
       due: "2026-10-30T17:00:00.000Z",
@@ -101,6 +110,114 @@ describe("Core planning workflow", () => {
     expect(
       useApp.getState().activity.some((a) => a.actor === "assistant" && a.field === "due"),
     ).toBe(true);
+  });
+
+  it("mirrors an approved createTask under the id the server returned", async () => {
+    vi.mocked(applyProposalFn).mockResolvedValueOnce({
+      ok: true,
+      summary: "Added task “Ship notes”.",
+      events: [],
+    });
+
+    const { ok, summary } = await useApp.getState().applyProposal({
+      type: "createTask",
+      task: { title: "Ship notes", category: "writing" as never, estimateMin: 45 },
+    });
+
+    expect(ok).toBe(true);
+    expect(summary).toBe("Added task “Ship notes”.");
+    const created = useApp.getState().tasks.find((t) => t.title === "Ship notes");
+    expect(created).toBeDefined();
+    expect(created?.source).toBe("assistant");
+    // The store generated the id and sent it to the server, so local and
+    // PostgreSQL rows share identity.
+    const lastCall = vi.mocked(applyProposalFn).mock.calls.at(-1)?.[0] as
+      { data?: { proposal?: { task?: { id?: string } } } } | undefined;
+    expect(lastCall?.data?.proposal).toMatchObject({
+      type: "createTask",
+      task: { id: created?.id },
+    });
+  });
+
+  it("keeps the change local when the server is unreachable", async () => {
+    vi.mocked(applyProposalFn).mockRejectedValueOnce(new Error("server down"));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const { ok, summary } = await useApp.getState().applyProposal({
+      type: "createTask",
+      task: { title: "Offline task" },
+    });
+
+    expect(ok).toBe(false);
+    expect(summary).toMatch(/couldn't reach the database/);
+    // The proposal stays open — nothing was created, so there is nothing to undo.
+    expect(useApp.getState().tasks.some((t) => t.title === "Offline task")).toBe(false);
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it("does not claim success when the server rejects the write", async () => {
+    vi.mocked(applyProposalFn).mockResolvedValueOnce({
+      ok: false,
+      summary: "That task no longer exists.",
+      events: [],
+    });
+
+    const { ok, summary } = await useApp.getState().applyProposal({
+      type: "createTask",
+      task: { title: "Rejected task" },
+    });
+
+    expect(ok).toBe(false);
+    expect(summary).toBe("That task no longer exists.");
+    expect(useApp.getState().tasks.some((t) => t.title === "Rejected task")).toBe(false);
+  });
+
+  it("reverts an assistant-created block locally and on the server", async () => {
+    vi.mocked(revertEventFn).mockClear();
+    const event = useApp.getState().addEvent(
+      {
+        title: "Focus",
+        start: "2026-10-24T09:00:00.000Z",
+        end: "2026-10-24T10:00:00.000Z",
+        kind: "focus",
+        repeat: "none",
+        notes: "",
+      },
+      "assistant",
+    );
+    const entry = useApp.getState().activity.find((a) => a.entityId === event.id);
+    expect(entry?.revertible).toBe(true);
+
+    await useApp.getState().revertActivity(entry!.id);
+
+    expect(useApp.getState().events.some((e) => e.id === event.id)).toBe(false);
+    expect(vi.mocked(revertEventFn)).toHaveBeenCalledWith({ data: { eventId: event.id } });
+  });
+
+  it("keeps an assistant-created block when the server revert fails", async () => {
+    vi.mocked(revertEventFn).mockRejectedValueOnce(new Error("server down"));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const event = useApp.getState().addEvent(
+      {
+        title: "Sticky focus",
+        start: "2026-10-24T09:00:00.000Z",
+        end: "2026-10-24T10:00:00.000Z",
+        kind: "focus",
+        repeat: "none",
+        notes: "",
+      },
+      "assistant",
+    );
+    const entry = useApp.getState().activity.find((a) => a.entityId === event.id);
+
+    await useApp.getState().revertActivity(entry!.id);
+
+    // Database said no: the browser mirror must stay consistent with it.
+    expect(useApp.getState().events.some((e) => e.id === event.id)).toBe(true);
+    expect(useApp.getState().activity.find((a) => a.id === entry!.id)?.reverted).toBeFalsy();
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
   });
 
   it("persists everything except transient hydration state", () => {

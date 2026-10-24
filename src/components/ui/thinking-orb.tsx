@@ -14,7 +14,7 @@ export type ThinkingOrbProps = {
 };
 
 export const ThinkingOrb = React.memo(
-  ({ state = "idle", size = 20, className, idle = false }) => {
+  ({ state = "idle", size = 20, className, idle = false }: ThinkingOrbProps) => {
     const animated = !idle && state !== "idle";
 
     return React.createElement(
@@ -28,30 +28,28 @@ export const ThinkingOrb = React.memo(
           flexShrink: 0,
         },
       },
-      React.createElement(
-        "span",
-        {
-          "aria-hidden": true,
-          style: {
-            display: "block",
-            width: "100%",
-            height: "100%",
-            borderRadius: "9999px",
-            background:
-              "radial-gradient(circle at 35% 30%, rgba(255,255,255,0.85), rgba(160,150,255,0) 60%)",
-            boxShadow: "0 0 0 1px rgba(255,255,255,0.15) inset",
-            ...(animated
-              ? {
-                  animation: "orb-pulse 1.2s ease-in-out infinite",
-                }
-              : {}),
-          },
+      React.createElement("span", {
+        "aria-hidden": true,
+        style: {
+          display: "block",
+          width: "100%",
+          height: "100%",
+          borderRadius: "9999px",
+          background:
+            "radial-gradient(circle at 35% 30%, rgba(255,255,255,0.85), rgba(160,150,255,0) 60%)",
+          boxShadow: "0 0 0 1px rgba(255,255,255,0.15) inset",
+          ...(animated
+            ? {
+                animation: "orb-pulse 1.2s ease-in-out infinite",
+              }
+            : {}),
         },
-      ),
+      }),
     );
   },
 );
-(ThinkingOrb as unknown as {
-  displayName?: string;
-}).displayName = "ThinkingOrb";
-
+(
+  ThinkingOrb as unknown as {
+    displayName?: string;
+  }
+).displayName = "ThinkingOrb";

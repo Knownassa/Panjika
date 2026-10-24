@@ -47,14 +47,25 @@ function ProposalCard({ msg }: { msg: Message }) {
   const applyProposal = useApp((s) => s.applyProposal);
   const addMessage = useApp((s) => s.addMessage);
   const setProposalState = useApp((s) => s.setProposalState);
+  // Applying talks to PostgreSQL: the button stays honest about the round-trip
+  // and a failure leaves the proposal open instead of pretending it worked.
+  const [applying, setApplying] = useState(false);
 
   if (!msg.proposal) return null;
   const state = msg.proposalState ?? "proposed";
 
-  const apply = () => {
-    const result = applyProposal(msg.proposal!);
-    setProposalState(msg.id, "applied");
-    addMessage({ threadId: msg.threadId, role: "assistant", text: result });
+  const apply = async () => {
+    if (applying) return;
+    setApplying(true);
+    try {
+      const { ok, summary } = await applyProposal(msg.proposal!);
+      if (ok) {
+        setProposalState(msg.id, "applied");
+      }
+      addMessage({ threadId: msg.threadId, role: "assistant", text: summary });
+    } finally {
+      setApplying(false);
+    }
   };
   const dismiss = () => setProposalState(msg.id, "dismissed");
 
@@ -67,10 +78,16 @@ function ProposalCard({ msg }: { msg: Message }) {
       <div className="px-3 py-2.5">
         {state === "proposed" && (
           <div className="flex gap-2">
-            <Button size="sm" onClick={apply} className="rounded-full">
-              <Check className="size-4" /> Apply
+            <Button size="sm" onClick={apply} disabled={applying} className="rounded-full">
+              <Check className="size-4" /> {applying ? "Applying…" : "Apply"}
             </Button>
-            <Button size="sm" variant="ghost" onClick={dismiss} className="rounded-full">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={dismiss}
+              disabled={applying}
+              className="rounded-full"
+            >
               <X className="size-4" /> Not now
             </Button>
           </div>

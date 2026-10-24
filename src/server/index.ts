@@ -1,7 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { getDb, type DrizzleDB } from "../db/client.server";
 import { activity, events, tasks, users } from "../db/schema";
-import type { Store as StoreType } from "../lib/store";
+import type { AppState as StoreType } from "../lib/store";
 
 type UserRow = {
   id: string;
@@ -729,5 +729,5 @@ export async function applyAssistantProposal(
 }
 
 export interface ServerStore {
-  _unused: typeof StoreType;
+  _unused: StoreType;
 }
