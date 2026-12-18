@@ -27,7 +27,7 @@
 
 ### Local PostgreSQL (native, no Docker)
 
-- Cluster: `/home/unknown/.local/share/panjika-pg/data` (user-owned, `listen_addresses=127.0.0.1`, port 5432, socket `/tmp`)
+- Cluster: `${XDG_DATA_HOME:-$HOME/.local/share}/panjika-pg/data` (user-owned, `listen_addresses=127.0.0.1`, port 5432, socket `/tmp`)
 - Start: `/usr/bin/pg_ctl -D ~/.local/share/panjika-pg/data -l ~/.local/share/panjika-pg/server.log -o "-p 5432 -k /tmp -c listen_addresses=127.0.0.1" start`
 - Stop: `/usr/bin/pg_ctl -D ~/.local/share/panjika-pg/data stop`
 - Role `panjika_app` = LOGIN, NOSUPERUSER, NOCREATEDB, NOCREATEROLE; owns `panjika_dev` and `panjika_test`
