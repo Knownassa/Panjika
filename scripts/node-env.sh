@@ -1,12 +1,9 @@
 #!/bin/bash
-# Convenience wrapper: run the project's JS toolchain through the Freebuff workspace node.
-# Not committed. Source it with: source ./scripts/node-env.sh
-# Then `tsc --noEmit`, `eslint .`, `vitest run`, `vite build`, etc. all resolve on PATH.
-
-NODE=/home/unknown/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node
-if [ ! -x "$NODE" ]; then
-  echo "PANJIKA_NODE_MISSING: expected node at $NODE but it is not executable." >&2
-  return 2>/dev/null || exit 2
+# Source this file to use the Node.js installation on PATH.
+# Set NODE_BIN to an executable path to override the default.
+NODE="${NODE_BIN:-$(command -v node)}"
+if [ -z "$NODE" ] || [ ! -x "$NODE" ]; then
+  echo "PANJIKA_NODE_MISSING: install Node.js or set NODE_BIN." >&2
+  return 2 2>/dev/null || exit 2
 fi
-
 export PATH="$(dirname "$NODE"):$PATH"
