@@ -112,3 +112,8 @@ Progress is based on **verified DONE task weights**, not lines of code or the ag
 ## Suggested custom prompt for existing projects
 
 > Inspect this existing app first and do not replace its architecture. Reconcile the real repo with TASKS.md, preserve all my current changes, identify the smallest incomplete feature, and continue in a serial development-test-security loop. The local test database must match production's SQL dialect. Never fake tests or mark a feature done without evidence.
+
+
+## Contributing and licensing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development guidelines, [SECURITY.md](SECURITY.md) for private vulnerability reports, and [LICENSE](LICENSE) for the MIT license. Third-party materials are described in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
