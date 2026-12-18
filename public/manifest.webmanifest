@@ -1,0 +1,15 @@
+{
+  "name": "Panjika — your quiet assistant",
+  "short_name": "Panjika",
+  "description": "A quiet personal assistant for work, life, schedule, tasks, reminders and habits.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f8f2",
+  "theme_color": "#f8f8f2",
+  "icons": [
+    { "src": "/icons/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
