@@ -39,3 +39,14 @@ dist-ssr
 # Local database credential files (agent-managed; never commit)
 *.pass
 .local-pg-super.pass
+
+# Local secrets and database state
+.env.*
+!.env.example
+.local-pg/
+*.pass
+*.pem
+*.key
+*.p12
+*.dump
+*.sqlite*
