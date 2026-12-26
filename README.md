@@ -4,6 +4,12 @@ Panjika is a quiet, local-first planner for your schedule, tasks, habits and not
 
 **Try it:** https://panjika-its-the-sa-creative-agencys-projects.vercel.app
 
+<p>
+  <img src="docs/screenshots/today.png" alt="Today: the day's counts, schedule and quick capture" width="250">
+  <img src="docs/screenshots/assistant.png" alt="Assistant: proposed changes that were applied" width="250">
+  <img src="docs/screenshots/calendar.png" alt="Calendar: the week and today's focus block" width="250">
+</p>
+
 ## What it does
 
 - See today's priorities, schedule and reminders at a glance.
