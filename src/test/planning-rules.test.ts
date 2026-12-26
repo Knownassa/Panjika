@@ -4,6 +4,7 @@ import { computeSuggestions } from "@/lib/assist";
 import { expandEvents, findFreeSlot } from "@/lib/dates";
 import { fromICS, toICS } from "@/lib/ics";
 import { interpret, parseDay, parseTime, type ParseContext } from "@/lib/parser";
+import { describeProposal } from "@/lib/proposals";
 import type { CalEvent, Task } from "@/lib/types";
 
 // A Wednesday morning, in the machine's own time zone, as the app reads it.
@@ -134,5 +135,29 @@ describe("warnings", () => {
       now: NOW,
     });
     expect(found.map((s) => s.kind)).toEqual(["overdue", "conflict"]);
+  });
+});
+
+describe("proposal summary", () => {
+  it("says what and when before anyone says yes", () => {
+    expect(
+      describeProposal({
+        type: "createEvent",
+        event: {
+          title: "Study physics",
+          start: at(10, 14),
+          end: at(10, 15),
+          kind: "focus",
+          repeat: "none",
+          notes: "",
+        },
+      }),
+    ).toBe("“Study physics”, Today, 2 PM – 3 PM");
+    expect(
+      describeProposal({
+        type: "createHabit",
+        habit: { name: "Reading", days: [1, 3, 5], durationMin: 20, timeOfDay: "evening" },
+      }),
+    ).toBe("Habit “Reading”, Mon, Wed, Fri, 20 min");
   });
 });

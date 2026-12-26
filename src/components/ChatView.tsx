@@ -7,6 +7,7 @@ import { ArrowUp, Check, Sparkles, X } from "lucide-react";
 import { useApp } from "@/lib/store";
 import { interpret } from "@/lib/parser";
 import { fmtTime } from "@/lib/dates";
+import { describeProposal } from "@/lib/proposals";
 import type { Message, Task } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -76,6 +77,7 @@ function ProposalCard({ msg }: { msg: Message }) {
         <p className="eyebrow text-primary">Proposed change</p>
       </div>
       <div className="px-3 py-2.5">
+        <p className="mb-2 text-sm font-medium">{describeProposal(msg.proposal)}</p>
         {state === "proposed" && (
           <div className="flex gap-2">
             <Button size="sm" onClick={apply} disabled={applying} className="rounded-full">
