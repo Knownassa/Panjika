@@ -20,6 +20,7 @@ import { Route as ShellNotesRouteImport } from './routes/_shell/notes'
 import { Route as ShellSettingsRouteImport } from './routes/_shell/settings'
 import { Route as ShellTasksRouteImport } from './routes/_shell/tasks'
 import { Route as ShellTasksTaskIdRouteImport } from './routes/_shell/tasks_.$taskId'
+import { Route as ApiV1PlanRouteImport } from './routes/api/v1/plan'
 
 const ShellRoute = ShellRouteImport.update({
   id: '/_shell',
@@ -75,6 +76,11 @@ const ShellTasksTaskIdRoute = ShellTasksTaskIdRouteImport.update({
   path: '/tasks/$taskId',
   getParentRoute: () => ShellRoute,
 } as any)
+const ApiV1PlanRoute = ApiV1PlanRouteImport.update({
+  id: '/api/v1/plan',
+  path: '/api/v1/plan',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof ShellIndexRoute
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof ShellSettingsRoute
   '/tasks': typeof ShellTasksRoute
   '/tasks/$taskId': typeof ShellTasksTaskIdRoute
+  '/api/v1/plan': typeof ApiV1PlanRoute
 }
 export interface FileRoutesByTo {
   '/assistant': typeof ShellAssistantRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByTo {
   '/tasks': typeof ShellTasksRoute
   '/': typeof ShellIndexRoute
   '/tasks/$taskId': typeof ShellTasksTaskIdRoute
+  '/api/v1/plan': typeof ApiV1PlanRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   '/_shell/tasks': typeof ShellTasksRoute
   '/_shell/': typeof ShellIndexRoute
   '/_shell/tasks_/$taskId': typeof ShellTasksTaskIdRoute
+  '/api/v1/plan': typeof ApiV1PlanRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -127,6 +136,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/tasks'
     | '/tasks/$taskId'
+    | '/api/v1/plan'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/assistant'
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/'
     | '/tasks/$taskId'
+    | '/api/v1/plan'
   id:
     | '__root__'
     | '/_shell'
@@ -152,10 +163,12 @@ export interface FileRouteTypes {
     | '/_shell/tasks'
     | '/_shell/'
     | '/_shell/tasks_/$taskId'
+    | '/api/v1/plan'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   ShellRoute: typeof ShellRouteWithChildren
+  ApiV1PlanRoute: typeof ApiV1PlanRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -237,6 +250,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellTasksTaskIdRouteImport
       parentRoute: typeof ShellRoute
     }
+    '/api/v1/plan': {
+      id: '/api/v1/plan'
+      path: '/api/v1/plan'
+      fullPath: '/api/v1/plan'
+      preLoaderRoute: typeof ApiV1PlanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -270,6 +290,7 @@ const ShellRouteWithChildren = ShellRoute._addFileChildren(ShellRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   ShellRoute: ShellRouteWithChildren,
+  ApiV1PlanRoute: ApiV1PlanRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
