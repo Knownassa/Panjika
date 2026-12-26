@@ -14,6 +14,9 @@ import {
   type AssistantProposalResult,
 } from "../server/index";
 
+/** A hosted copy without a database keeps the whole plan in the visitor's browser. */
+const hasDatabase = () => Boolean(process.env["DATABASE_URL_UNPOOLED"]);
+
 /**
  * Apply one approved assistant proposal (task/event create, move, split) in a
  * single PostgreSQL transaction, scoped to the development user. The client
@@ -35,6 +38,8 @@ export const applyProposalFn = createServerFn({ method: "POST" })
     return { proposal, taskSnapshot, ids };
   })
   .handler(async ({ data }): Promise<AssistantProposalResult> => {
+    // Nothing to write on the server: the browser applies the change itself.
+    if (!hasDatabase()) return { ok: true, summary: "", events: [] };
     const db = getDb();
     const user = await ensureDevelopmentUser(db);
     return applyAssistantProposal(db, user, data);
@@ -56,6 +61,7 @@ export const revertEventFn = createServerFn({ method: "POST" })
     return { eventId };
   })
   .handler(async ({ data }) => {
+    if (!hasDatabase()) return { ok: true };
     const db = getDb();
     await ensureDevelopmentUser(db);
     await revertScheduleChange(db, data.eventId);

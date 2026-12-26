@@ -362,3 +362,8 @@
 - **What changed:** `src/lib/planning/` (pure engine and request handling), `POST /api/v1/plan` (off unless `PANJIKA_SERVICE_KEY` is set), `docs/PLANNING_SERVICE.md`, `.env.example`
 - **Validation performed:** `bun run lint` 0 errors / 6 warnings · `bun run test` 21/21 · `bun run tsc --noEmit` 0 · `bun run build` success · SudoCampus called the dev server and got a plan; a wrong key got 401
 - **Requires user approval:** push, deploy
+
+### BUG-001 — Apply failed on a copy with no database (the public site)
+- **Status:** DONE
+- **What changed:** `src/functions/proposal.ts` returns success without writing when `DATABASE_URL_UNPOOLED` is unset, so the browser applies the change. With a database set, nothing changes.
+- **Validation performed:** `bun run lint` 0 errors · `bun run test` · `bun run tsc --noEmit` · `bun run build`; then Apply on the deployed site
