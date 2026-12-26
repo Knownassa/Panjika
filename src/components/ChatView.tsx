@@ -294,7 +294,8 @@ export function ChatView({
           </div>
         )}
 
-        <div ref={bottomRef} />
+        {/* Keep the newest message above the sticky composer and tab bar. */}
+        <div ref={bottomRef} className="scroll-mb-40" />
       </div>
 
       <form
