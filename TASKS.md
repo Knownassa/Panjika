@@ -356,3 +356,10 @@
 - [ ] User has authorized any production deployment
 
 **Release disposition:** NOT REVIEWED for release. M0 readiness is complete and reproducible locally; M1 has begun. This is not a production approval — the app still persists to browser IndexedDB, and seven shell destinations are still unimplemented.
+
+### F-022 — Planning service for other apps (first user: SudoCampus)
+- **Status:** VERIFY
+- **What changed:** `src/lib/planning/` (pure engine and request handling), `POST /api/v1/plan` (off unless `PANJIKA_SERVICE_KEY` is set), `docs/PLANNING_SERVICE.md`, `.env.example`
+- **Validation performed:** `bun test src/lib/planning` 9/9 · `tsc --noEmit` on the two library files
+- **Still to run:** `bun run lint`, `bun run test`, `bun run tsc --noEmit`, `bun run build` (packages were not installed), which also adds the route to `src/routeTree.gen.ts`
+- **Requires user approval:** push, deploy
