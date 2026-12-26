@@ -38,7 +38,7 @@
 **Previous milestone:** M0 — Build, type and local-database readiness — COMPLETE, 100% (10/10 effort). Evidence in F-001…F-005.
 
 - **Milestone:** M1 — Immersive assistant surface — **COMPLETE, 100%** (13/13 effort). All tickets DONE.
-- **Next milestone:** M2 — Liquid Intelligence UI (imported, deps repaired 2026-10-24; see `Panjika_M2_Agent_Tasks.md` — F-012…F-021)
+- **Next milestone:** M2 — Liquid Intelligence UI (imported, deps repaired 2026-10-24; see `docs/agent/Panjika_M2_Agent_Tasks.md` — F-012…F-021)
 - **Status:** M1 COMPLETE; M2 READY to start with F-012
 - **Progress:** M1 = 100% — 13 / 13
 - **Current mode:** IMPLEMENT → TEST LOCAL DB → SECURITY → RECORD

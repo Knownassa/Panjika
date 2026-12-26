@@ -1,5 +1,7 @@
 # Taskflow — Local TASKS.md Viewer
 
+In this repository the viewer sits in `docs/agent/`: open it and pick `TASKS.md` from the repository root.
+
 The viewer is one HTML file (`task-viewer.html`) with embedded styling and JavaScript. **No npm install, Docker, remote API, database, login, build step or AI tokens are needed.**
 
 ## Quick start (recommended, auto refresh)
